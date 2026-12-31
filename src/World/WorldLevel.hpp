@@ -1,7 +1,9 @@
 #pragma once
 #include <Geode/Bindings.hpp>
 #include <Geode/Geode.hpp>
-class WorldLevel : public geode::Popup<std::string const&> {
+#include <string>
+
+class WorldLevel : public geode::Popup {
 
 protected:
     bool init(std::string const& value);
@@ -11,13 +13,8 @@ public:
     static cocos2d::CCScene* scene(std::string const& text);
 
 private:
-    
-
-
-  
-    virtual void keyBackClicked();
-    void updatePageWithObject(CCObject* page, CCObject* object);
-    void onClose(CCObject*);
+    void keyBackClicked() override;
+    void updatePageWithObject(cocos2d::CCObject* page, cocos2d::CCObject* object);
+    void onClose(cocos2d::CCObject*);
     int m_level;
 };
-
