@@ -207,6 +207,50 @@ class $modify(LevelTools)
 };
 
 class $modify(MenuLayer) {
+	bool init() {
+		if (!MenuLayer::init()) return false;
+
+		auto menu = typeinfo_cast<CCMenu*>(this->getChildByID("more-games-menu"));
+		if (!menu) {
+			menu = typeinfo_cast<CCMenu*>(this->getChildByID("bottom-menu"));
+		}
+
+		if (menu) {
+			if (auto oldBtn = menu->getChildByID("more-games-button")) {
+				oldBtn->setVisible(false);
+			}
+		}
+		else {
+			menu = CCMenu::create();
+			menu->setID("more-games-menu"_spr);
+			auto winSize = CCDirector::sharedDirector()->getWinSize();
+			menu->setPosition({ winSize.width - 43.f, 45.f });
+			this->addChild(menu);
+		}
+
+		auto spr = CCSprite::createWithSpriteFrameName("GJ_moreGamesBtn_001.png");
+		if (spr) {
+			auto btn = CCMenuItemSpriteExtra::create(
+				spr,
+				this,
+				menu_selector(MenuLayer::onOpenMoreGames)
+			);
+			btn->setID("more-games-button"_spr);
+			menu->addChild(btn);
+			menu->updateLayout();
+		}
+
+		return true;
+	}
+
+	void onOpenMoreGames(CCObject*) {
+		auto* layer = more::MoreGamesLayer::create();
+		if (!layer) return;
+
+		this->addChild(layer, 100);
+		layer->showLayer(false);
+	}
+
 	void onPlay(CCObject* sender) {
 		auto back = Mod::get()->getSavedValue<int>("onsubzero");
 		back = 10;
