@@ -206,6 +206,19 @@ class $modify(LevelTools)
 	}
 };
 
+struct MoreGamesHookHelper : CCObject {
+	void onOpenMoreGames(CCObject*) {
+		auto scene = CCDirector::sharedDirector()->getRunningScene();
+		if (!scene) return;
+
+		auto* layer = more::MoreGamesLayer::create();
+		if (!layer) return;
+
+		scene->addChild(layer, 100);
+		layer->showLayer(false);
+	}
+};
+
 class $modify(MenuLayer) {
 	bool init() {
 		if (!MenuLayer::init()) return false;
@@ -230,10 +243,13 @@ class $modify(MenuLayer) {
 
 		auto spr = CCSprite::createWithSpriteFrameName("GJ_moreGamesBtn_001.png");
 		if (spr) {
+			auto helper = new MoreGamesHookHelper();
+			helper->autorelease();
+
 			auto btn = CCMenuItemSpriteExtra::create(
 				spr,
-				this,
-				menu_selector(MenuLayer::onOpenMoreGames)
+				helper,
+				menu_selector(MoreGamesHookHelper::onOpenMoreGames)
 			);
 			btn->setID("more-games-button"_spr);
 			menu->addChild(btn);
@@ -241,14 +257,6 @@ class $modify(MenuLayer) {
 		}
 
 		return true;
-	}
-
-	void onOpenMoreGames(CCObject*) {
-		auto* layer = more::MoreGamesLayer::create();
-		if (!layer) return;
-
-		this->addChild(layer, 100);
-		layer->showLayer(false);
 	}
 
 	void onPlay(CCObject* sender) {
@@ -325,18 +333,9 @@ class $modify(PauseLayer) {
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
 			auto MeltdownScene = MeltdownSelectLayer::create(0);
 			auto scene = CCScene::create();
-			if (levelID == 1001)
-			{
-				MeltdownScene = MeltdownSelectLayer::create(0);
-			}
-			if (levelID == 1002)
-			{
-				MeltdownScene = MeltdownSelectLayer::create(1);
-			}
-			if (levelID == 1003)
-			{
-				MeltdownScene = MeltdownSelectLayer::create(2);
-			}
+			if (levelID == 1001) MeltdownScene = MeltdownSelectLayer::create(0);
+			if (levelID == 1002) MeltdownScene = MeltdownSelectLayer::create(1);
+			if (levelID == 1003) MeltdownScene = MeltdownSelectLayer::create(2);
 
 			scene->addChild(MeltdownScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
@@ -393,21 +392,9 @@ class $modify(PauseLayer) {
 			auto SubZeroScene = SubZeroSelectLayer::create(0);
 			int colorID = 0;
 			auto scene = CCScene::create();
-			if (levelID == 4001)
-			{
-				SubZeroScene = SubZeroSelectLayer::create(0);
-				colorID = 5;
-			}
-			if (levelID == 4002)
-			{
-				SubZeroScene = SubZeroSelectLayer::create(1);
-				colorID = 9;
-			}
-			if (levelID == 4003)
-			{
-				SubZeroScene = SubZeroSelectLayer::create(2);
-				colorID = 1;
-			}
+			if (levelID == 4001) { SubZeroScene = SubZeroSelectLayer::create(0); colorID = 5; }
+			if (levelID == 4002) { SubZeroScene = SubZeroSelectLayer::create(1); colorID = 9; }
+			if (levelID == 4003) { SubZeroScene = SubZeroSelectLayer::create(2); colorID = 1; }
 
 			scene->addChild(SubZeroScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
@@ -427,18 +414,9 @@ class $modify(EndLevelLayer) {
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
 			auto MeltdownScene = MeltdownSelectLayer::create(0);
 			auto scene = CCScene::create();
-			if (levelID == 1001)
-			{
-				MeltdownScene = MeltdownSelectLayer::create(0);
-			}
-			if (levelID == 1002)
-			{
-				MeltdownScene = MeltdownSelectLayer::create(1);
-			}
-			if (levelID == 1003)
-			{
-				MeltdownScene = MeltdownSelectLayer::create(2);
-			}
+			if (levelID == 1001) MeltdownScene = MeltdownSelectLayer::create(0);
+			if (levelID == 1002) MeltdownScene = MeltdownSelectLayer::create(1);
+			if (levelID == 1003) MeltdownScene = MeltdownSelectLayer::create(2);
 
 			scene->addChild(MeltdownScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
@@ -496,21 +474,9 @@ class $modify(EndLevelLayer) {
 			auto SubZeroScene = SubZeroSelectLayer::create(0);
 			int colorID = 0;
 			auto scene = CCScene::create();
-			if (levelID == 4001)
-			{
-				SubZeroScene = SubZeroSelectLayer::create(0);
-				colorID = 5;
-			}
-			if (levelID == 4002)
-			{
-				SubZeroScene = SubZeroSelectLayer::create(1);
-				colorID = 9;
-			}
-			if (levelID == 4003)
-			{
-				SubZeroScene = SubZeroSelectLayer::create(2);
-				colorID = 1;
-			}
+			if (levelID == 4001) { SubZeroScene = SubZeroSelectLayer::create(0); colorID = 5; }
+			if (levelID == 4002) { SubZeroScene = SubZeroSelectLayer::create(1); colorID = 9; }
+			if (levelID == 4003) { SubZeroScene = SubZeroSelectLayer::create(2); colorID = 1; }
 
 			scene->addChild(SubZeroScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
@@ -522,7 +488,6 @@ class $modify(EndLevelLayer) {
 };
 
 class $modify(PlayLayer) {
-	// ultimate achievements - hello from iris
 	void levelComplete() {
 		PlayLayer::levelComplete();
 		auto GSValues = GameStatsManager::sharedState()->m_playerStats;
@@ -530,7 +495,6 @@ class $modify(PlayLayer) {
 		int setPercentage;
 		switch (m_level->m_levelID) {
 		case 1001:
-			// the seven seas
 			if (GSValues->objectForKey("unique_1001_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1001_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1001_3") != nullptr) ++coinsCollected;
@@ -538,7 +502,6 @@ class $modify(PlayLayer) {
 			GameManager::sharedState()->reportAchievementWithID("geometry.ach.mdcoin01", setPercentage, false);
 			break;
 		case 1002:
-			// viking arena
 			if (GSValues->objectForKey("unique_1002_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1002_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1002_3") != nullptr) ++coinsCollected;
@@ -546,7 +509,6 @@ class $modify(PlayLayer) {
 			GameManager::sharedState()->reportAchievementWithID("geometry.ach.mdcoin02", setPercentage, false);
 			break;
 		case 1003:
-			// airborne robots
 			if (GSValues->objectForKey("unique_1003_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1003_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1003_3") != nullptr) ++coinsCollected;
@@ -554,7 +516,6 @@ class $modify(PlayLayer) {
 			GameManager::sharedState()->reportAchievementWithID("geometry.ach.mdcoin03", setPercentage, false);
 			break;
 		case 4001:
-			// press start
 			if (GSValues->objectForKey("unique_4001_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_4001_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_4001_3") != nullptr) ++coinsCollected;
@@ -562,7 +523,6 @@ class $modify(PlayLayer) {
 			GameManager::sharedState()->reportAchievementWithID("geometry.ach.subzero.coins001", setPercentage, false);
 			break;
 		case 4002:
-			// nock em
 			if (GSValues->objectForKey("unique_4002_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_4002_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_4002_3") != nullptr) ++coinsCollected;
@@ -570,7 +530,6 @@ class $modify(PlayLayer) {
 			GameManager::sharedState()->reportAchievementWithID("geometry.ach.subzero.coins002", setPercentage, false);
 			break;
 		case 4003:
-			// power trip
 			if (GSValues->objectForKey("unique_4003_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_4003_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_4003_3") != nullptr) ++coinsCollected;
