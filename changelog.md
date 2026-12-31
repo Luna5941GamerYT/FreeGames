@@ -1,4 +1,13 @@
 # MoreGames Changelog
+
+## v1.0.9 (2026-12-31)
+- Geometry Dash 2.2091 and Geode 6.2.0 support
+- Updated `BetterMDPopup` and `WorldLevel` / `WorldLevelPopup` for non-templated `geode::Popup`
+- Fixed `PlayLayer::scene` calls and `fmt::format` usage in `ownWorldSelectLayer`
+- Guarded direct `.cpp` includes to avoid duplicate-symbol linker errors
+- Replaced the removed `MenuLayer::onMoreGames` hook with a custom More Games button callback in `MenuLayer::init`
+- Added missing `override` specifiers in `ownWorldSelectLayer.h` and `WorldLevel.hpp`
+
 ## v1.0.8 (2025-01-17)
 - Big code optimization!
 - SpinOffs levels added on leveltools! (this fix the android crash)
