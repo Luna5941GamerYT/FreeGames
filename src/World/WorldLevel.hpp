@@ -15,6 +15,6 @@ public:
 private:
     void keyBackClicked() override;
     void updatePageWithObject(cocos2d::CCObject* page, cocos2d::CCObject* object);
-    void onClose(cocos2d::CCObject*);
+    void onClose(cocos2d::CCObject*) override;
     int m_level;
 };
