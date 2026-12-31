@@ -8,7 +8,9 @@
 #include <Geode/modify/LevelTools.hpp>
 #include <Geode/Enums.hpp>
 #include "hooks/MoreGamesLayer.hpp"
+#if !defined(FREEGAMES_CMAKE_SOURCES)
 #include "hooks/MoreGamesLayer.cpp"
+#endif
 #include "Meltdown/MeltdownSelectLayer.h"
 #include "SubZero/SubZeroSelectLayer.h"
 #include "World/ownWorldSelectLayer.h"
@@ -16,16 +18,13 @@
 using namespace geode::prelude;
 
 #include <iostream>
-#include <filesystem> 
+#include <filesystem>
 using namespace more;
-
-
 
 #include <Geode/utils/web.hpp>
 
 void updateGroundColorM(CCSpriteBatchNode* batch, const cocos2d::ccColor3B& color)
 {
-
 	for (int i = 0; i < batch->getChildren()->count(); ++i) {
 		auto sprite = (CCSprite*)batch->getChildren()->objectAtIndex(i);
 		sprite->setColor(color);
@@ -34,66 +33,45 @@ void updateGroundColorM(CCSpriteBatchNode* batch, const cocos2d::ccColor3B& colo
 			spriteChild->setColor(color);
 		}
 	}
-
 }
-
 
 class $modify(LoadingLayer)
 {
 	void loadAssets()
 	{
-		
 		LoadingLayer::loadAssets();
 
-
 		std::string zipFilePath;
-			
-		
 		std::string unzipDir;
-		
 
 #ifdef GEODE_IS_WINDOWS
-
-
 		zipFilePath = geode::Mod::get()->getResourcesDir().string() + "\\" + "SpinOffGames.zip";
-
 		unzipDir = geode::Mod::get()->getResourcesDir().string() + "\\" + "SpinOffGames";
-
 #endif
 #ifdef GEODE_IS_ANDROID
-
-
 		zipFilePath = geode::Mod::get()->getResourcesDir().string() + "/" + "SpinOffGames.zip";
-
 		unzipDir = geode::Mod::get()->getResourcesDir().string() + "/" + "SpinOffGames";
-
 #endif
 		auto result = geode::utils::file::Unzip::intoDir(zipFilePath, unzipDir);
-		
+
 		CCFileUtils::get()->addTexturePack(CCTexturePack{
-		  .m_id = this->getID(),
-		  .m_paths = { unzipDir }
-			});
+			.m_id = this->getID(),
+			.m_paths = { unzipDir }
+		});
 
 		auto* textureCache = CCTextureCache::sharedTextureCache();
 		auto* spriteFrameCache = CCSpriteFrameCache::sharedSpriteFrameCache();
 
 		textureCache->addImage("WorldSheet.png", false);
 		spriteFrameCache->addSpriteFramesWithFile("WorldSheet.plist");
-		}
-
-	
-	
+	}
 };
 
 class $modify(LevelTools)
 {
 	static GJGameLevel* getLevel(int levelID, bool getString)
 	{
-		
-
 		GJGameLevel* level = GJGameLevel::create();
-
 
 		switch (levelID) {
 		case 1001: //Meltdown
@@ -219,7 +197,6 @@ class $modify(LevelTools)
 			level->m_difficulty = GJDifficulty::Harder;
 			break;
 		default:
-		
 			return LevelTools::getLevel(levelID, getString);
 		}
 
@@ -227,18 +204,9 @@ class $modify(LevelTools)
 
 		return level;
 	}
-
-	
 };
+
 class $modify(MenuLayer) {
-	void onMoreGames(CCObject*) {
-
-		auto* layer = more::MoreGamesLayer::create();
-
-		addChild(layer, 100);
-		layer->showLayer(false);
-		
-        }
 	void onPlay(CCObject* sender) {
 		auto back = Mod::get()->getSavedValue<int>("onsubzero");
 		back = 10;
@@ -246,8 +214,6 @@ class $modify(MenuLayer) {
 
 		MenuLayer::onPlay(sender);
 	}
-
-	
 };
 
 class $modify(GJGarageLayer) {
@@ -266,12 +232,11 @@ class $modify(GJGarageLayer) {
 		auto scene = CCScene::create();
 
 		scene->addChild(World);
-		
+
 		if (pages != 0 && pages != 10)
 		{
-			auto transitionScene = CCScene::create(); 
+			auto transitionScene = CCScene::create();
 
-			
 			CCSize winSize = CCDirector::sharedDirector()->getWinSize();
 			CCActionInterval* moveUp = CCMoveBy::create(0.23f, ccp(0, winSize.height));
 			this->runAction(moveUp);
@@ -285,12 +250,11 @@ class $modify(GJGarageLayer) {
 				World->m_background->setColor(GameManager::sharedState()->colorForIdx(6));
 			}
 			else if (pages == 3) {
-			 //page 3 is bug bc BoomScrollLayer is sucks
+				// page 3 is buggy because BoomScrollLayer
 			}
 
 			auto transition = CCTransitionMoveInB::create(0.31f, scene);
 
-		
 			CCActionInterval* moveDown = CCMoveBy::create(0.5f, ccp(0, -winSize.height));
 			transitionScene->runAction(moveDown);
 
@@ -301,70 +265,48 @@ class $modify(GJGarageLayer) {
 			CCDirector::sharedDirector()->pushScene(transitionScene);
 			CCDirector::sharedDirector()->pushScene(transition);
 		}
-		
 		else
 		{
 			GJGarageLayer::onBack(sender);
 		}
-		
-		
 	}
-	
 };
 
 class $modify(PauseLayer) {
 	void onQuit(CCObject* sender) {
-
 		auto GM = GameManager::sharedState();
 
-		
 		if (GM->m_playLayer->m_level->m_levelID > 1000 && GM->m_playLayer->m_level->m_levelID < 1004)
 		{
-		
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
 			auto MeltdownScene = MeltdownSelectLayer::create(0);
-			int colorID = 0;
 			auto scene = CCScene::create();
 			if (levelID == 1001)
 			{
 				MeltdownScene = MeltdownSelectLayer::create(0);
-				/*MeltdownScene->m_pBoomScrollLayer->instantMoveToPage(0);
-				colorID = 5;*/
 			}
-
 			if (levelID == 1002)
 			{
 				MeltdownScene = MeltdownSelectLayer::create(1);
-				/*MeltdownScene->m_pBoomScrollLayer->instantMoveToPage(1);
-				colorID = 9;*/
 			}
 			if (levelID == 1003)
 			{
 				MeltdownScene = MeltdownSelectLayer::create(2);
-				/*MeltdownScene->m_pBoomScrollLayer->instantMoveToPage(2);
-				colorID = 1;*/
 			}
-		
+
 			scene->addChild(MeltdownScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
 			PauseLayer::onQuit(sender);
-	
 		}
-	
-		
 
 		if (GM->m_playLayer->m_level->m_levelID > 2000 && GM->m_playLayer->m_level->m_levelID < 2011)
 		{
-		
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
-		
 			auto specificWorldScene = ownWorldSelectLayer::create(0);
 			auto scene = CCScene::create();
 #ifdef GEODE_IS_WINDOWS
-
 			int colorID = 0;
 
-			
 			if (levelID > 2000 && levelID < 2006) {
 				specificWorldScene->m_scrollLayer->instantMoveToPage(0);
 				colorID = 4;
@@ -380,10 +322,9 @@ class $modify(PauseLayer) {
 #endif
 
 #ifdef GEODE_IS_ANDROID
-
 			int colorID = 0;
 			auto worldScene = WorldSelectLayer::create(0);
-			
+
 			if (levelID > 2000 && levelID < 2006) {
 				worldScene = WorldSelectLayer::create(0);
 				colorID = 4;
@@ -393,23 +334,17 @@ class $modify(PauseLayer) {
 				colorID = 6;
 			}
 			else {
-				worldScene = WorldSelectLayer::create(0); // Valor por defecto
+				worldScene = WorldSelectLayer::create(0);
 			}
 
 			scene->addChild(worldScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
 #endif
-
-			
-			
-			/*CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));*/
 			PauseLayer::onQuit(sender);
-			
 		}
 
 		if (GM->m_playLayer->m_level->m_levelID > 4000 && GM->m_playLayer->m_level->m_levelID < 4004)
 		{
-		
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
 			auto SubZeroScene = SubZeroSelectLayer::create(0);
 			int colorID = 0;
@@ -419,83 +354,60 @@ class $modify(PauseLayer) {
 				SubZeroScene = SubZeroSelectLayer::create(0);
 				colorID = 5;
 			}
-
 			if (levelID == 4002)
 			{
-
 				SubZeroScene = SubZeroSelectLayer::create(1);
 				colorID = 9;
 			}
 			if (levelID == 4003)
 			{
-
 				SubZeroScene = SubZeroSelectLayer::create(2);
 				colorID = 1;
 			}
-			
+
 			scene->addChild(SubZeroScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
 			PauseLayer::onQuit(sender);
-			
 		}
 
 		PauseLayer::onQuit(sender);
 	}
-
-	
-
 };
 
-//
 class $modify(EndLevelLayer) {
-	void onMenu(CCObject * sender) {
-	
+	void onMenu(CCObject* sender) {
 		auto GM = GameManager::sharedState();
-
 
 		if (GM->m_playLayer->m_level->m_levelID > 1000 && GM->m_playLayer->m_level->m_levelID < 1004)
 		{
-	
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
 			auto MeltdownScene = MeltdownSelectLayer::create(0);
-			int colorID = 0;
 			auto scene = CCScene::create();
 			if (levelID == 1001)
 			{
 				MeltdownScene = MeltdownSelectLayer::create(0);
-				
 			}
-
 			if (levelID == 1002)
 			{
 				MeltdownScene = MeltdownSelectLayer::create(1);
-			
 			}
 			if (levelID == 1003)
 			{
 				MeltdownScene = MeltdownSelectLayer::create(2);
-				
 			}
 
 			scene->addChild(MeltdownScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
 			EndLevelLayer::onMenu(sender);
-	
 		}
-	
-
 
 		if (GM->m_playLayer->m_level->m_levelID > 2000 && GM->m_playLayer->m_level->m_levelID < 2011)
 		{
-			
 			auto levelID = GM->m_playLayer->m_level->m_levelID;
-			/*	auto worldScene = ownWorldSelectLayer::create(0);*/
 			auto specificWorldScene = ownWorldSelectLayer::create(0);
 			auto scene = CCScene::create();
 #ifdef GEODE_IS_WINDOWS
-
 			int colorID = 0;
-			// Crear la escena para Windows usando ownWorldSelectLayer
 
 			if (levelID > 2000 && levelID < 2006) {
 				specificWorldScene->m_scrollLayer->instantMoveToPage(0);
@@ -512,10 +424,9 @@ class $modify(EndLevelLayer) {
 #endif
 
 #ifdef GEODE_IS_ANDROID
-
 			int colorID = 0;
 			auto worldScene = WorldSelectLayer::create(0);
-			// Crear la escena para Android directamente con el índice correspondiente
+
 			if (levelID > 2000 && levelID < 2006) {
 				worldScene = WorldSelectLayer::create(0);
 				colorID = 4;
@@ -525,7 +436,7 @@ class $modify(EndLevelLayer) {
 				colorID = 6;
 			}
 			else {
-				worldScene = WorldSelectLayer::create(0); // Valor por defecto
+				worldScene = WorldSelectLayer::create(0);
 			}
 
 			scene->addChild(worldScene);
@@ -533,7 +444,6 @@ class $modify(EndLevelLayer) {
 #endif
 
 			EndLevelLayer::onMenu(sender);
-			
 		}
 
 		if (GM->m_playLayer->m_level->m_levelID > 4000 && GM->m_playLayer->m_level->m_levelID < 4004)
@@ -547,16 +457,13 @@ class $modify(EndLevelLayer) {
 				SubZeroScene = SubZeroSelectLayer::create(0);
 				colorID = 5;
 			}
-
 			if (levelID == 4002)
 			{
-
 				SubZeroScene = SubZeroSelectLayer::create(1);
 				colorID = 9;
 			}
 			if (levelID == 4003)
 			{
-
 				SubZeroScene = SubZeroSelectLayer::create(2);
 				colorID = 1;
 			}
@@ -564,14 +471,10 @@ class $modify(EndLevelLayer) {
 			scene->addChild(SubZeroScene);
 			CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5, scene));
 			EndLevelLayer::onMenu(sender);
-			
 		}
 
 		EndLevelLayer::onMenu(sender);
 	}
-
-
-
 };
 
 class $modify(PlayLayer) {
@@ -591,7 +494,7 @@ class $modify(PlayLayer) {
 			GameManager::sharedState()->reportAchievementWithID("geometry.ach.mdcoin01", setPercentage, false);
 			break;
 		case 1002:
-			// viking arena 
+			// viking arena
 			if (GSValues->objectForKey("unique_1002_1") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1002_2") != nullptr) ++coinsCollected;
 			if (GSValues->objectForKey("unique_1002_3") != nullptr) ++coinsCollected;
@@ -632,8 +535,4 @@ class $modify(PlayLayer) {
 			break;
 		}
 	}
-
 };
-
-
-
